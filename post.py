@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-TODAY = datetime.date.today().isoformat()
+TODAY = os.environ.get("POST_DATE") or datetime.date.today().isoformat()
 IMG_PATH = f"posts/{TODAY}.png"
 META_PATH = f"posts/{TODAY}.json"
 
@@ -43,7 +43,7 @@ If none fits, make an evergreen digital marketing tip instead.
 Return ONLY JSON with keys:
 headline (max 8 words, English), subtext (max 18 words, English),
 caption (Hinglish, 60-100 words, hook first line, ends with a CTA to DM or visit hiketing.in),
-hashtags (list of 8-10 strings without #)."""
+hashtags (list of 8-10 real, commonly used, correctly spelled hashtags, without #)."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}"
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
@@ -93,6 +93,13 @@ def generate():
     c["full_caption"] = f"{c['caption']}\n\n{tags}"
     json.dump(c, open(META_PATH, "w"), ensure_ascii=False, indent=2)
     print("Generated:", c["headline"])
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as f:
+            f.write(f"## Today's post ({TODAY})\n\n**{c['headline']}**\n\n"
+                    f"Image: posts/{TODAY}.png in the repo\n\n"
+                    f"```\n{c['full_caption']}\n```\n\n"
+                    "Approve the 'publish' job to post this on Instagram.\n")
 
 
 def publish():
