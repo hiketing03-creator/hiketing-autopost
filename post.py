@@ -47,7 +47,17 @@ hashtags (list of 8-10 strings without #)."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}"
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
-    r = requests.post(url, json=body, timeout=60)
+    for attempt in range(3):  # new models can be slow; retry on timeout / server busy
+        try:
+            r = requests.post(url, json=body, timeout=180)
+            if r.status_code in (429, 500, 503) and attempt < 2:
+                time.sleep(20)
+                continue
+            break
+        except requests.exceptions.Timeout:
+            if attempt == 2:
+                raise
+            time.sleep(10)
     r.raise_for_status()
     return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
