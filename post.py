@@ -13,7 +13,7 @@ IMG_PATH = f"posts/{TODAY}.png"
 META_PATH = f"posts/{TODAY}.json"
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 IG_USER_ID = os.environ.get("IG_USER_ID", "")
 IG_TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
